@@ -262,7 +262,21 @@
     persistResidents(residents)
   }
 
+  function hasResidentNotes(resident: Resident): boolean {
+    return resident.domains?.some((d) => Boolean(d.content?.trim())) ?? false
+  }
+
   function handleArchiveResident(resident: Resident) {
+    if (!resident.isArchived && !hasResidentNotes(resident)) {
+      residents = residents.filter((r) => r.id !== resident.id)
+      if (selectedResident?.id === resident.id) {
+        selectedResident = null
+      }
+      persistResidents(residents)
+      handleCloseModal()
+      return
+    }
+
     const updated: Resident = { ...resident, isArchived: !resident.isArchived }
     handleSaveResident(updated)
     handleCloseModal()
