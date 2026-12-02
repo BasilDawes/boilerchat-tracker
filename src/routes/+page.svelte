@@ -14,13 +14,12 @@
     ResidentCard,
     ProcessingModal,
     ReviewNotesModal,
+    AddResidentModal,
     settingsStore,
     backupManager,
     exportSettingsAsJson,
     calculateTrackerStats,
     isResidentCompleted,
-    parseResidentFilename,
-    fileToAvatarDataUrl,
     residentMatchesQuery,
     getCurrentDomainBullets,
     getCurrentDomain,
@@ -109,6 +108,7 @@
   let hideCompleted = $state(false)
   let selectedResident = $state<Resident | null>(null)
   let isModalOpen = $state(false)
+  let isAddModalOpen = $state(false)
   let isSettingsOpen = $state(false)
   let isReviewModalOpen = $state(false)
   let extractedNotes = $state<ExtractedNoteItem[]>([])
@@ -338,47 +338,18 @@
     }
   }
 
-  async function handleAddResident() {
+  function handleAddResident() {
     if (!selectedYear) {
       alert("Please create a new year before adding residents")
       return
     }
-    const input = document.createElement("input")
-    input.type = "file"
-    input.setAttribute("webkitdirectory", "")
-    input.setAttribute("directory", "")
-    input.multiple = true
-    input.accept = "image/*"
+    isAddModalOpen = true
+  }
 
-    input.onchange = async (e) => {
-      const files = (e.target as HTMLInputElement).files
-      if (!files || files.length === 0) return
-
-      const imageFiles = Array.from(files).filter(
-        (file) =>
-          file.type.startsWith("image/") || /\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(file.name),
-      )
-      if (imageFiles.length === 0) return
-
-      const imported: Resident[] = []
-      for (const file of imageFiles) {
-        const { roomNumber, name } = parseResidentFilename(file.name)
-        const avatarUrl = await fileToAvatarDataUrl(file)
-        imported.push({
-          id: `res-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-          name,
-          roomNumber,
-          avatarUrl,
-          domains: [],
-          isArchived: false,
-        })
-      }
-
-      residents = [...residents, ...imported]
-      persistResidents(residents)
-    }
-
-    input.click()
+  function handleResidentsAdded(newResidents: Resident[]) {
+    if (newResidents.length === 0) return
+    residents = [...residents, ...newResidents]
+    persistResidents(residents)
   }
 
   function handleDataImported() {
@@ -651,6 +622,13 @@
       {residents}
       onSave={handleSaveExtractedNotes}
       onDiscard={handleDiscardExtractedNotes}
+    />
+
+    <!-- Add Person Modal -->
+    <AddResidentModal
+      isOpen={isAddModalOpen}
+      onClose={() => (isAddModalOpen = false)}
+      onAddResidents={handleResidentsAdded}
     />
 
     <!-- Detail Modal -->
