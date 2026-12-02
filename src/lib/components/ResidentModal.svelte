@@ -43,6 +43,9 @@
   let isEditingName = $state(false)
   let editingName = $state("")
   let nameInputEl = $state<HTMLInputElement | null>(null)
+  let isEditingRoomNumber = $state(false)
+  let editingRoomNumber = $state("")
+  let roomNumberInputEl = $state<HTMLInputElement | null>(null)
   let avatarInputEl = $state<HTMLInputElement | null>(null)
 
   $effect(() => {
@@ -54,6 +57,7 @@
           currentContent = initialContent
           hasEditedNotes = false
           isEditingName = false
+          isEditingRoomNumber = false
         })
       }
       if (dialogEl && !dialogEl.open) {
@@ -64,6 +68,7 @@
       initialContent = null
       hasEditedNotes = false
       isEditingName = false
+      isEditingRoomNumber = false
       if (dialogEl && dialogEl.open) {
         dialogEl.close()
       }
@@ -95,15 +100,40 @@
     })
   }
 
-  function handleNameKeyDown(e: KeyboardEvent) {
+  async function startEditingRoomNumber() {
+    if (!resident) return
+    editingRoomNumber = resident.roomNumber
+    isEditingRoomNumber = true
+    await tick()
+    roomNumberInputEl?.focus()
+    roomNumberInputEl?.select()
+  }
+
+  function cancelRoomNumberEdit() {
+    isEditingRoomNumber = false
+    editingRoomNumber = ""
+  }
+
+  function commitRoomNumberEdit() {
+    if (!isEditingRoomNumber || !resident) return
+    const trimmed = editingRoomNumber.trim()
+    isEditingRoomNumber = false
+    if (!trimmed || trimmed === resident.roomNumber) return
+    onSave?.({
+      ...resident,
+      roomNumber: trimmed,
+    })
+  }
+
+  function handleInlineEditKeyDown(e: KeyboardEvent, onCommit: () => void, onCancel: () => void) {
     if (e.key === "Enter") {
       e.preventDefault()
       if (e.isComposing || e.keyCode === 229) return
-      commitNameEdit()
+      onCommit()
     } else if (e.key === "Escape") {
       e.preventDefault()
       e.stopPropagation()
-      cancelNameEdit()
+      onCancel()
     }
   }
 
@@ -247,15 +277,19 @@
   }
 
   function handleDialogCancel(e: Event) {
-    if (isEditingName) {
+    if (isEditingName || isEditingRoomNumber) {
       e.preventDefault()
-      cancelNameEdit()
+      if (isEditingName) cancelNameEdit()
+      if (isEditingRoomNumber) cancelRoomNumberEdit()
     }
   }
 
   function handleDialogClose() {
     if (isEditingName) {
       commitNameEdit()
+    }
+    if (isEditingRoomNumber) {
+      commitRoomNumberEdit()
     }
     if (isOpen) {
       handleSaveClick()
@@ -294,11 +328,7 @@
           class="group relative flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border-2 border-neutral-300 bg-neutral-100 text-neutral-400 transition-colors hover:border-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500"
         >
           {#if resident.avatarUrl}
-            <img
-              src={resident.avatarUrl}
-              alt={resident.name}
-              class="h-full w-full object-cover"
-            />
+            <img src={resident.avatarUrl} alt={resident.name} class="h-full w-full object-cover" />
           {:else}
             <svg class="h-8 w-8" fill="currentColor" viewBox="0 0 24 24">
               <path
@@ -336,7 +366,7 @@
               id="resident-name-input"
               type="text"
               bind:value={editingName}
-              onkeydown={handleNameKeyDown}
+              onkeydown={(e) => handleInlineEditKeyDown(e, commitNameEdit, cancelNameEdit)}
               onblur={commitNameEdit}
               class="w-full rounded-md border border-neutral-300 px-2 py-0.5 text-lg font-bold text-neutral-900 focus:border-neutral-500 focus:outline-none"
             />
@@ -355,6 +385,31 @@
           <p class="text-xs text-neutral-500">
             last seen {formatLastSeen(resident.lastSeen)}
           </p>
+          {#if isEditingRoomNumber}
+            <label for="resident-room-input" class="sr-only">Room number</label>
+            <input
+              bind:this={roomNumberInputEl}
+              id="resident-room-input"
+              type="text"
+              bind:value={editingRoomNumber}
+              onkeydown={(e) =>
+                handleInlineEditKeyDown(e, commitRoomNumberEdit, cancelRoomNumberEdit)}
+              onblur={commitRoomNumberEdit}
+              placeholder="Room number"
+              class="mt-0.5 w-full rounded-md border border-neutral-300 px-2 py-0.5 text-xs text-neutral-900 focus:border-neutral-500 focus:outline-none"
+            />
+          {:else}
+            <p class="text-xs text-neutral-500">
+              <button
+                type="button"
+                onclick={startEditingRoomNumber}
+                title="Tap to edit room number"
+                class="-mx-1.5 -my-0.5 max-w-full cursor-pointer truncate rounded-md px-1.5 py-0.5 text-left transition-colors hover:bg-neutral-100 hover:text-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500"
+              >
+                {resident.roomNumber ? `Room ${resident.roomNumber}` : "No room"}
+              </button>
+            </p>
+          {/if}
         </div>
       </div>
 
