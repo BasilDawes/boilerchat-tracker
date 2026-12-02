@@ -159,16 +159,6 @@
     }
     input.click()
   }
-
-  function handleImportSinglePerson() {
-    const input = document.createElement("input")
-    input.type = "file"
-    input.accept = "image/*"
-    input.onchange = async (e) => {
-      await importFiles((e.target as HTMLInputElement).files, "Please select a valid image file.")
-    }
-    input.click()
-  }
 </script>
 
 <dialog
@@ -273,7 +263,6 @@
                 type="text"
                 bind:value={firstName}
                 required
-                autofocus
                 placeholder="Jane"
                 class="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm text-neutral-900 placeholder-neutral-400 focus:border-neutral-500"
               />
@@ -324,58 +313,34 @@
       <div class="relative flex items-center py-1">
         <div class="flex-grow border-t border-neutral-200"></div>
         <span class="mx-3 shrink text-[11px] font-medium tracking-wide text-neutral-400 uppercase">
-          or import from files
+          or
         </span>
         <div class="flex-grow border-t border-neutral-200"></div>
       </div>
 
       <!-- Import Actions -->
       <div class="space-y-3">
-        <div class="grid grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onclick={handleBulkImportFolder}
-            disabled={isProcessing}
-            class="flex items-center justify-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-semibold text-neutral-800 shadow-2xs transition hover:bg-neutral-50 active:bg-neutral-100 disabled:opacity-50"
+        <button
+          type="button"
+          onclick={handleBulkImportFolder}
+          disabled={isProcessing}
+          class="flex items-center w-full justify-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-semibold text-neutral-800 shadow-2xs transition hover:bg-neutral-50 active:bg-neutral-100 disabled:opacity-50"
+        >
+          <svg
+            class="h-4 w-4 text-neutral-500"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
           >
-            <svg
-              class="h-4 w-4 text-neutral-500"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"
-              />
-            </svg>
-            <span>Bulk Import Folder</span>
-          </button>
-
-          <button
-            type="button"
-            onclick={handleImportSinglePerson}
-            disabled={isProcessing}
-            class="flex items-center justify-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-semibold text-neutral-800 shadow-2xs transition hover:bg-neutral-50 active:bg-neutral-100 disabled:opacity-50"
-          >
-            <svg
-              class="h-4 w-4 text-neutral-500"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-              />
-            </svg>
-            <span>Import Single Person</span>
-          </button>
-        </div>
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"
+            />
+          </svg>
+          <span>Bulk Import Folder</span>
+        </button>
 
         <!-- Naming Convention Explanation -->
         <div
@@ -387,20 +352,13 @@
             <code
               class="rounded bg-neutral-200/70 px-1 py-0.5 text-[11px] font-medium text-neutral-900"
             >
-              room, first name, last name.jpg
+              room full name.jpg
             </code>
             (for example,
             <code class="rounded bg-neutral-200/70 px-1 py-0.5 text-[11px] text-neutral-800">
-              201, Jane, Doe.jpg
+              201 Jane Doe.jpg
             </code>).
-            <code class="rounded bg-neutral-200/70 px-1 py-0.5 text-[11px] text-neutral-800">
-              room, full name.jpg
-            </code>
-            and
-            <code class="rounded bg-neutral-200/70 px-1 py-0.5 text-[11px] text-neutral-800">
-              room - name.jpg
-            </code>
-            are also supported.
+            Commas, underscores, and dashes are mostly ignored.
           </p>
         </div>
       </div>
