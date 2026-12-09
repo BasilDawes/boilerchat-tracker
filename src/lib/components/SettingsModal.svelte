@@ -84,7 +84,11 @@
     const payload = ["# Boilerchat Report " + today, ""]
     for (const resident of residentData) {
       if (resident.isArchived) continue
-      payload.push("Seen " + (resident.lastSeen ?? "never"))
+      let seen = "never";
+      if (resident.lastSeen) {
+        seen = new Date(resident.lastSeen).toLocaleDateString()
+      }
+      payload.push("Seen " + seen)
       payload.push("Room " + resident.roomNumber)
       payload.push(resident.name)
       const domain = getCurrentDomain(settingsStore.current.domains, resident.domains, today)
