@@ -95,7 +95,7 @@
       if (domain?.content) {
         const quote = domain.content.replaceAll(/^- +/gm, "").replaceAll(/\.?\n/g, ". ")
         payload.push("Bullets: " + countBullets(quote))
-        payload.push("> " + quote)
+        payload.push(quote)
       } else {
         payload.push("Not seen this domain")
       }
