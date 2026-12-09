@@ -97,6 +97,7 @@
   }
 
   function handleDelete() {
+    handleManualExport()
     onDeleteData?.()
     localSettings = copySettings()
   }
@@ -366,14 +367,17 @@
         >
           Import
         </button>
+      </div>
+      <details>
+        <summary>More</summary>
         <button
           type="button"
           onclick={handleDelete}
-          class="rounded-md border border-red-600 bg-red-600 px-3 py-1.5 text-xs font-medium text-white shadow-xs hover:bg-red-700 active:bg-red-800"
+          class="rounded-md border border-red-600 bg-red-600 px-3 mt-5 py-1.5 text-xs font-medium text-white shadow-xs hover:bg-red-700 active:bg-red-800"
         >
           Delete
         </button>
-      </div>
+      </details>
     </section>
   </div>
 </dialog>
