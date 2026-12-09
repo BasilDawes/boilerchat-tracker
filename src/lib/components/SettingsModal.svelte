@@ -89,7 +89,7 @@
       payload.push(resident.name)
       const domain = getCurrentDomain(settingsStore.current.domains, resident.domains, today)
       if (domain?.content) {
-        const quote = domain.content.replaceAll(/^- +/, "").replaceAll("\n", ". ")
+        const quote = domain.content.replaceAll(/^- +/g, "").replaceAll("\n", ". ")
         payload.push("> " + quote)
       } else {
         payload.push("Not seen this domain")
