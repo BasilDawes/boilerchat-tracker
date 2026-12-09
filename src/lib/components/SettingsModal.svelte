@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { getCurrentDomain, getTodayDateString } from "$lib/domain-utils"
+  import { loadCurrentYear, loadSavedResidentsForYear, loadSavedYears } from "$lib/storage"
   import { untrack } from "svelte"
   import type { AppSettings } from "$lib/types"
   import { defaultSettings, settingsStore } from "$lib/settings.svelte"
@@ -9,7 +11,6 @@
     settings?: AppSettings
     onClose?: () => void
     onChange?: (settings: AppSettings) => void
-    onDownloadData?: () => void
     onExportData?: () => void
     onImportData?: () => void
     onDeleteData?: () => void
@@ -20,7 +21,6 @@
     settings,
     onClose,
     onChange,
-    onDownloadData,
     onExportData,
     onImportData,
     onDeleteData,
@@ -37,6 +37,7 @@
     }
   }
 
+  const today = getTodayDateString()
   let localSettings = $state(copySettings())
 
   $effect(() => {
@@ -75,11 +76,44 @@
   async function handleManualExport() {
     if (onExportData) {
       onExportData()
-    } else if (onDownloadData) {
-      onDownloadData()
     } else {
       await backupManager.manualExport()
     }
+  }
+
+  async function handleReportGeneration() {
+    // This is literally the stupidist dep chain I've seen, what happens when AI writes code
+    const residentData = loadSavedResidentsForYear(loadCurrentYear(loadSavedYears()))
+    if (residentData.length === 0) {
+      alert("No data")
+      return
+    }
+    const payload = ["# Boilerchat Report", ""]
+    for (const resident of residentData) {
+      if (resident.isArchived) continue
+      payload.push("Seen " + (resident.lastSeen ?? "never"))
+      payload.push("Room " + resident.roomNumber)
+      payload.push(resident.name)
+      const domain = getCurrentDomain(settingsStore.current.domains, resident.domains, today)
+      if (domain?.content) {
+        for (const line of domain.content.split("\n"))
+          payload.push("> " + line)
+      } else {
+        payload.push("Not seen this domain")
+      }
+      payload.push("\n---\n")
+    }
+
+    // Fallback blob download TODO: dedupe
+    const blob = new Blob([payload.join("\n")], { type: "plain/text" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = "boilerchat-report.md"
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
   }
 
   async function handleImport() {
@@ -356,6 +390,13 @@
           class="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 shadow-xs hover:bg-neutral-50 active:bg-neutral-100"
         >
           Manual Export
+        </button>
+        <button
+          type="button"
+          onclick={handleReportGeneration}
+          class="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 shadow-xs hover:bg-neutral-50 active:bg-neutral-100"
+        >
+          Generate Report
         </button>
         <button
           type="button"
