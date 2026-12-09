@@ -81,7 +81,7 @@
       alert("No data")
       return
     }
-    const payload = ["# Boilerchat Report", ""]
+    const payload = ["# Boilerchat Report " + today, ""]
     for (const resident of residentData) {
       if (resident.isArchived) continue
       payload.push("Seen " + (resident.lastSeen ?? "never"))
@@ -89,7 +89,8 @@
       payload.push(resident.name)
       const domain = getCurrentDomain(settingsStore.current.domains, resident.domains, today)
       if (domain?.content) {
-        for (const line of domain.content.split("\n")) payload.push("> " + line)
+        const quote = domain.content.replaceAll(/^- +/, "").replaceAll("\n", ". ")
+        payload.push("> " + quote)
       } else {
         payload.push("Not seen this domain")
       }
@@ -101,7 +102,7 @@
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")
     a.href = url
-    a.download = "boilerchat-report.md"
+    a.download = "boilerchat-report-" + today + ".md"
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
