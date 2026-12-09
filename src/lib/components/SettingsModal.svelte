@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getCurrentDomain, getTodayDateString } from "$lib/domain-utils"
+  import { countBullets, getCurrentDomain, getTodayDateString } from "$lib/domain-utils"
   import { loadCurrentYear, loadSavedResidentsForYear, loadSavedYears } from "$lib/storage"
   import { untrack } from "svelte"
   import type { AppSettings } from "$lib/types"
@@ -94,6 +94,7 @@
       const domain = getCurrentDomain(settingsStore.current.domains, resident.domains, today)
       if (domain?.content) {
         const quote = domain.content.replaceAll(/^- +/gm, "").replaceAll("\n", ". ")
+        payload.push("Bullets: " + countBullets(quote))
         payload.push("> " + quote)
       } else {
         payload.push("Not seen this domain")
