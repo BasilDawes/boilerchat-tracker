@@ -16,15 +16,8 @@
     onDeleteData?: () => void
   }
 
-  let {
-    isOpen,
-    settings,
-    onClose,
-    onChange,
-    onExportData,
-    onImportData,
-    onDeleteData,
-  }: Props = $props()
+  let { isOpen, settings, onClose, onChange, onExportData, onImportData, onDeleteData }: Props =
+    $props()
 
   function copySettings(source?: AppSettings) {
     return {
@@ -96,8 +89,7 @@
       payload.push(resident.name)
       const domain = getCurrentDomain(settingsStore.current.domains, resident.domains, today)
       if (domain?.content) {
-        for (const line of domain.content.split("\n"))
-          payload.push("> " + line)
+        for (const line of domain.content.split("\n")) payload.push("> " + line)
       } else {
         payload.push("Not seen this domain")
       }
@@ -414,7 +406,7 @@
         <button
           type="button"
           onclick={handleDelete}
-          class="rounded-md border border-red-600 bg-red-600 px-3 mt-5 py-1.5 text-xs font-medium text-white shadow-xs hover:bg-red-700 active:bg-red-800"
+          class="mt-5 rounded-md border border-red-600 bg-red-600 px-3 py-1.5 text-xs font-medium text-white shadow-xs hover:bg-red-700 active:bg-red-800"
         >
           Delete
         </button>

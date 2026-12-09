@@ -324,7 +324,7 @@
           type="button"
           onclick={handleBulkImportFolder}
           disabled={isProcessing}
-          class="flex items-center w-full justify-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-semibold text-neutral-800 shadow-2xs transition hover:bg-neutral-50 active:bg-neutral-100 disabled:opacity-50"
+          class="flex w-full items-center justify-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-semibold text-neutral-800 shadow-2xs transition hover:bg-neutral-50 active:bg-neutral-100 disabled:opacity-50"
         >
           <svg
             class="h-4 w-4 text-neutral-500"
@@ -357,8 +357,7 @@
             (for example,
             <code class="rounded bg-neutral-200/70 px-1 py-0.5 text-[11px] text-neutral-800">
               201 Jane Doe.jpg
-            </code>).
-            Commas, underscores, and dashes are mostly ignored.
+            </code>). Commas, underscores, and dashes are mostly ignored.
           </p>
         </div>
       </div>
